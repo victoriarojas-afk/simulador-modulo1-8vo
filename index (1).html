@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador - De las variables a un diseño confiable</title>
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--panel:#eef2f6;--text:#1f2937;--muted:#667085;--border:#d0d5dd;--accent:#2563eb;--accent-soft:#dbeafe;--ramp:#9ca3af;--ball:#111827;--ok:#166534;--warn:#92400e}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}.wrap{width:min(1100px,94%);margin:24px auto 40px}.header{margin-bottom:18px}h1{font-size:clamp(1.5rem,3vw,2.2rem);margin:0 0 6px}h2{font-size:1.05rem;margin:0 0 10px}p{margin:0 0 10px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}.visual{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px;overflow:hidden}svg{width:100%;height:auto;display:block}label{display:block;font-weight:600;margin-top:14px}input[type=range]{width:100%;margin-top:8px;accent-color:var(--accent)}select{width:100%;min-height:44px;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:white;color:var(--text)}.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{min-height:44px;border-radius:10px;border:1px solid var(--border);padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;background:white;color:var(--text)}.primary{background:var(--accent-soft);border-color:var(--accent)}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left}.status{margin-top:12px;color:var(--muted);font-size:14px}.feedback{margin-top:10px;font-size:14px;min-height:20px}.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn)}.idea{margin-top:18px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}.small{font-size:13px}@media(max-width:800px){.grid{grid-template-columns:1fr}.wrap{width:min(96%,720px);margin-top:14px}.card{padding:14px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<main class="wrap" id="sim">
+  <div class="header">
+    <h1>Simulador: De las variables a un diseño confiable</h1>
+    <p class="muted">Explora cómo la inclinación de una rampa influye en el tiempo que tarda una canica en recorrer 80 cm.</p>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>1. Explora la situación</h2>
+      <p class="muted">Modifica solo la inclinación. Mantén la misma canica y la misma distancia.</p>
+      <div class="visual">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Canica sobre una rampa inclinada con recorrido de 80 centímetros">
+          <line x1="80" y1="245" x2="565" y2="245" stroke="currentColor" stroke-width="3" opacity=".25"></line>
+          <g id="rampGroup" transform="rotate(-18 535 230)">
+            <rect x="115" y="215" width="430" height="22" rx="6" fill="var(--ramp)"></rect>
+            <line x1="135" y1="205" x2="525" y2="205" stroke="currentColor" stroke-width="2" stroke-dasharray="7 6" opacity=".45"></line>
+            <text x="330" y="195" text-anchor="middle" font-size="18" fill="currentColor">80 cm</text>
+            <circle id="ball" cx="145" cy="192" r="18" fill="var(--ball)"></circle>
+          </g>
+          <path d="M500 245 A65 65 0 0 1 512 205" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"></path>
+          <text id="angleLabel" x="455" y="210" font-size="18" fill="currentColor">18°</text>
+          <text x="80" y="277" font-size="16" fill="currentColor" opacity=".65">Misma canica</text>
+        </svg>
+      </div>
+      <label for="angle">Inclinación de la rampa: <span id="angleValue">18°</span></label>
+      <input id="angle" type="range" min="5" max="30" value="18" step="1" />
+      <div class="small muted" style="display:flex;justify-content:space-between"><span>5°</span><span>30°</span></div>
+      <div class="buttons">
+        <button id="runBtn" class="primary" type="button">Realizar medición</button>
+        <button id="resetBtn" type="button">Reiniciar</button>
+      </div>
+      <p id="status" class="status" aria-live="polite">Realiza al menos tres mediciones con una misma inclinación.</p>
+    </section>
+    <section>
+      <div class="card">
+        <h2>2. Registro de datos</h2>
+        <div style="overflow-x:auto"><table><thead><tr><th>Inclinación</th><th>Medición</th><th>Tiempo</th></tr></thead><tbody id="dataBody"></tbody></table></div>
+        <p id="average" style="margin-top:12px;font-weight:700"></p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>3. Identifica las variables</h2>
+        <label for="vi">Variable que modificas</label>
+        <select id="vi"><option value="">Selecciona</option><option value="angle">Inclinación</option><option value="time">Tiempo</option><option value="distance">Distancia</option></select>
+        <label for="vd">Variable que mides</label>
+        <select id="vd"><option value="">Selecciona</option><option value="angle">Inclinación</option><option value="time">Tiempo</option><option value="distance">Distancia</option></select>
+        <label for="control">Condición que debe mantenerse constante</label>
+        <select id="control"><option value="">Selecciona</option><option value="same">Misma canica y 80 cm</option><option value="change">Cambiar la canica</option><option value="both">Cambiar distancia e inclinación</option></select>
+        <div class="buttons"><button id="checkBtn" class="primary" type="button">Comprobar</button></div>
+        <p id="feedback" class="feedback" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+  <section class="idea"><h2>Idea clave</h2><p>Para obtener datos confiables: <strong>modifica una sola variable, mide el efecto, mantén constantes las demás condiciones y repite las mediciones.</strong></p><p class="small muted">Este simulador es un modelo idealizado con fines educativos.</p></section>
+</main>
+<script>
+(()=>{const angle=document.getElementById('angle'),angleValue=document.getElementById('angleValue'),angleLabel=document.getElementById('angleLabel'),rampGroup=document.getElementById('rampGroup'),ball=document.getElementById('ball'),runBtn=document.getElementById('runBtn'),resetBtn=document.getElementById('resetBtn'),dataBody=document.getElementById('dataBody'),average=document.getElementById('average'),status=document.getElementById('status'),vi=document.getElementById('vi'),vd=document.getElementById('vd'),control=document.getElementById('control'),checkBtn=document.getElementById('checkBtn'),feedback=document.getElementById('feedback');let rows=[],countByAngle={};function updateRamp(){const a=Number(angle.value);angleValue.textContent=a+'°';angleLabel.textContent=a+'°';rampGroup.setAttribute('transform',`rotate(${-a} 535 230)`)}function modelTime(a,rep){const s=.8,g=9.81,acc=(5/7)*g*Math.sin(a*Math.PI/180),ideal=Math.sqrt((2*s)/acc),offsets=[.018,-.012,.007,-.016,.011];return Math.max(.1,ideal+offsets[(rep-1)%offsets.length])}function renderTable(){dataBody.innerHTML='';rows.slice(-10).forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r.angle}°</td><td>${r.rep}</td><td>${r.time.toFixed(2)} s</td>`;dataBody.appendChild(tr)});const a=Number(angle.value),current=rows.filter(r=>r.angle===a);average.textContent=current.length?`Promedio para ${a}°: ${(current.reduce((s,r)=>s+r.time,0)/current.length).toFixed(2)} s`:''}function animateBall(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!ball.animate)return;ball.animate([{cx:145},{cx:510}],{duration:700,easing:'ease-in'})}angle.addEventListener('input',()=>{updateRamp();renderTable()});runBtn.addEventListener('click',()=>{const a=Number(angle.value);countByAngle[a]=(countByAngle[a]||0)+1;const rep=countByAngle[a];rows.push({angle:a,rep,time:modelTime(a,rep)});animateBall();renderTable();status.textContent=rep<3?`Llevas ${rep} medición(es) a ${a}°. Realiza al menos 3.`:`Ya tienes ${rep} mediciones a ${a}°. Ahora puedes cambiar la inclinación y comparar.`});resetBtn.addEventListener('click',()=>{rows=[];countByAngle={};dataBody.innerHTML='';average.textContent='';status.textContent='Realiza al menos tres mediciones con una misma inclinación.';feedback.textContent='';feedback.className='feedback';vi.value='';vd.value='';control.value=''});checkBtn.addEventListener('click',()=>{const ok=vi.value==='angle'&&vd.value==='time'&&control.value==='same';feedback.textContent=ok?'Correcto: modificas la inclinación, mides el tiempo y mantienes constantes la canica y la distancia.':'Revisa: ¿qué cambias intencionalmente?, ¿qué mides? y ¿qué debe permanecer igual para comparar?';feedback.className=ok?'feedback ok':'feedback warn'});updateRamp();renderTable()})();
+</script>
+</body>
+</html>
